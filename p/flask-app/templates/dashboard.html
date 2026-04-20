@@ -1,0 +1,195 @@
+{% extends "base.html" %} {% block title %}Dashboard — AI Speech Improvement
+Assistant{% endblock %} {% block content %}
+<section class="dash-hero">
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="dash-hero-inner reveal">
+    <h1 class="hero-title" style="font-size: 2.5rem">
+      Welcome, <span class="gradient-text">{{ session.username }}</span>
+    </h1>
+    <p class="hero-subtitle">
+      Here's your speech coaching history. Keep practising!
+    </p>
+    <a
+      href="{{ url_for('index') }}#analyze-section"
+      class="btn btn-primary"
+      style="margin-top: 1.25rem"
+      >+ New Analysis</a
+    >
+  </div>
+</section>
+
+<section class="section">
+  <div class="container-narrow">
+    <!-- Stats Row -->
+    <div class="dash-stats reveal">
+      <div class="dash-stat-card glass">
+        <div class="dash-stat-num">{{ reports | length }}</div>
+        <div class="dash-stat-lbl">Total Analyses</div>
+      </div>
+      {% if reports %}
+      <div class="dash-stat-card glass">
+        <div class="dash-stat-num">
+          {{ (reports | map(attribute='overall_score') | list | sum / reports |
+          length) | round(1) }}
+        </div>
+        <div class="dash-stat-lbl">Avg Score /10</div>
+      </div>
+      <div class="dash-stat-card glass">
+        <div class="dash-stat-num">
+          {{ reports | map(attribute='overall_score') | list | max }}
+        </div>
+        <div class="dash-stat-lbl">Best Score</div>
+      </div>
+      <div class="dash-stat-card glass">
+        <div class="dash-stat-num">
+          {{ reports | selectattr('input_type', 'equalto', 'audio') | list |
+          length }}
+        </div>
+        <div class="dash-stat-lbl">Audio Analyses</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Reports List -->
+    {% if reports %}
+    <div class="section-header reveal" style="margin-top: 3rem">
+      <h2 class="section-title" style="font-size: 1.75rem">
+        Performance Analytics
+      </h2>
+    </div>
+
+    <div class="sw-grid reveal" style="margin-bottom: 2rem">
+      <div class="sw-card glass" style="min-height: 320px">
+        <h3 class="sw-title">Score Trend</h3>
+        <canvas id="score-trend-chart" height="220"></canvas>
+      </div>
+      <div class="sw-card glass" style="min-height: 320px">
+        <h3 class="sw-title">Input Type Mix</h3>
+        <canvas id="input-mix-chart" height="220"></canvas>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="section-header reveal" style="margin-top: 3rem">
+      <h2 class="section-title" style="font-size: 1.75rem">
+        Your Speech Reports
+      </h2>
+    </div>
+
+    {% if reports %}
+    <div class="reports-list">
+      {% for r in reports %}
+      <a
+        href="{{ url_for('view_report', report_id=r['id']) }}"
+        class="report-row glass reveal"
+      >
+        <div class="report-row-left">
+          <div class="report-type-badge">
+            {% if r['input_type'] == 'audio' %}🎤{% else %}📝{% endif %}
+          </div>
+          <div class="report-row-info">
+            <div class="report-row-lang">
+              {{ r['language'] }} · {{ r['input_type'] | capitalize }}
+            </div>
+            <div class="report-row-summary">
+              {{ r['summary'][:90] if r['summary'] else 'No summary available.'
+              }}{% if r['summary'] and r['summary'] | length > 90 %}…{% endif %}
+            </div>
+            <div class="report-row-date">
+              {{ r['created_at'][:16].replace('T', ' ') }}
+            </div>
+          </div>
+        </div>
+        <div
+          class="report-row-score score-ring score-{{ score_color(r['overall_score']) }}"
+        >
+          {{ r['overall_score'] }}<span style="font-size: 0.7em; opacity: 0.7"
+            >/10</span
+          >
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass reveal">
+      <div class="empty-icon">🎤</div>
+      <h3>No Reports Yet</h3>
+      <p>Analyse your first speech to start tracking your progress.</p>
+      <a
+        href="{{ url_for('index') }}#analyze-section"
+        class="btn btn-primary"
+        style="margin-top: 1rem"
+        >Analyse My First Speech</a
+      >
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %} {% block extra_scripts %} {% if reports %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  async function loadAnalytics() {
+    const res = await fetch("/api/dashboard/analytics");
+    if (!res.ok) return;
+    const data = await res.json();
+
+    const labels = (data.timeline || []).map((item) => item.date);
+    const overall = (data.timeline || []).map((item) => item.overall);
+
+    const trendCtx = document.getElementById("score-trend-chart");
+    if (trendCtx) {
+      new Chart(trendCtx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Overall Score",
+              data: overall,
+              borderColor: "#60a5fa",
+              backgroundColor: "rgba(96,165,250,0.2)",
+              borderWidth: 2,
+              tension: 0.35,
+              fill: true,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 10, grid: { color: "rgba(148,163,184,0.2)" } },
+            x: { grid: { color: "rgba(148,163,184,0.1)" } },
+          },
+          plugins: { legend: { labels: { color: "#dbeafe" } } },
+        },
+      });
+    }
+
+    const mixCtx = document.getElementById("input-mix-chart");
+    if (mixCtx) {
+      new Chart(mixCtx, {
+        type: "doughnut",
+        data: {
+          labels: ["Audio", "Text"],
+          datasets: [
+            {
+              data: [data.input_breakdown.audio, data.input_breakdown.text],
+              backgroundColor: ["#3b82f6", "#06b6d4"],
+              borderColor: ["#1e3a8a", "#155e75"],
+              borderWidth: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#dbeafe" } } },
+        },
+      });
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", loadAnalytics);
+</script>
+{% endif %} {% endblock %}

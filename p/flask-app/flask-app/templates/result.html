@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Speech Analysis Results — AI Speech Improvement Assistant{% endblock %}
+
+{% block content %}
+
+<!-- ════════════════════════════════════════
+     RESULTS HERO
+════════════════════════════════════════ -->
+<section class="results-hero">
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+
+  <div class="results-hero-content reveal">
+    <div class="hero-badge">✦ Analysis Complete</div>
+    <h1 class="hero-title">Your Speech Report</h1>
+    <p class="hero-subtitle">Here's a detailed breakdown of your speech quality across four key dimensions.</p>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     OVERALL SCORE CARD
+════════════════════════════════════════ -->
+<section class="section">
+  <div class="overall-card reveal">
+    <div class="overall-left">
+      <p class="overall-label">Overall Score</p>
+      <div class="overall-score {{ score_color(results.overall.score) }}">
+        {{ results.overall.score }}<span class="score-unit">/100</span>
+      </div>
+      <div class="overall-badge badge-{{ score_color(results.overall.score) }}">
+        {{ results.overall.label }}
+      </div>
+    </div>
+
+    <div class="overall-stats">
+      <div class="quick-stat">
+        <span class="qs-value">{{ results.word_count }}</span>
+        <span class="qs-label">Words</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value">{{ results.sentence_count }}</span>
+        <span class="qs-label">Sentences</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value">{{ results.avg_words_per_sentence }}</span>
+        <span class="qs-label">Avg Words/Sentence</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value">{{ results.filler_count }}</span>
+        <span class="qs-label">Filler Words</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     FOUR METRIC SCORE CARDS
+════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-header reveal">
+    <span class="section-label">Detailed Breakdown</span>
+    <h2 class="section-title">Four Dimensions of Your Speech</h2>
+  </div>
+
+  <div class="score-grid">
+
+    <!-- Grammar -->
+    <div class="score-card reveal stagger-child">
+      <div class="score-card-header">
+        <div class="score-icon grammar">✍️</div>
+        <div>
+          <h3 class="score-card-title">Grammar</h3>
+          <span class="score-badge badge-{{ score_color(results.grammar.score) }}">{{ results.grammar.label }}</span>
+        </div>
+      </div>
+      <div class="score-value {{ score_color(results.grammar.score) }}">{{ results.grammar.score }}</div>
+      <div class="score-bar-track">
+        <div class="score-bar {{ score_color(results.grammar.score) }}"
+             style="width: 0%"
+             data-width="{{ results.grammar.score }}%"
+             aria-label="Grammar score {{ results.grammar.score }}%"></div>
+      </div>
+      <p class="score-desc">
+        Measures sentence structure, punctuation, and avoidance of filler words.
+        {% if results.filler_count > 0 %}You used {{ results.filler_count }} filler word(s).{% endif %}
+      </p>
+    </div>
+
+    <!-- Tone -->
+    <div class="score-card reveal stagger-child">
+      <div class="score-card-header">
+        <div class="score-icon tone">🎭</div>
+        <div>
+          <h3 class="score-card-title">Tone</h3>
+          <span class="score-badge badge-{{ score_color(results.tone.score) }}">{{ results.tone.label }}</span>
+        </div>
+      </div>
+      <div class="score-value {{ score_color(results.tone.score) }}">{{ results.tone.score }}</div>
+      <div class="score-bar-track">
+        <div class="score-bar {{ score_color(results.tone.score) }}"
+             style="width: 0%"
+             data-width="{{ results.tone.score }}%"
+             aria-label="Tone score {{ results.tone.score }}%"></div>
+      </div>
+      <p class="score-desc">
+        Evaluates positivity, professionalism, and emotional resonance in your word choices.
+      </p>
+    </div>
+
+    <!-- Clarity -->
+    <div class="score-card reveal stagger-child">
+      <div class="score-card-header">
+        <div class="score-icon clarity">🔍</div>
+        <div>
+          <h3 class="score-card-title">Clarity</h3>
+          <span class="score-badge badge-{{ score_color(results.clarity.score) }}">{{ results.clarity.label }}</span>
+        </div>
+      </div>
+      <div class="score-value {{ score_color(results.clarity.score) }}">{{ results.clarity.score }}</div>
+      <div class="score-bar-track">
+        <div class="score-bar {{ score_color(results.clarity.score) }}"
+             style="width: 0%"
+             data-width="{{ results.clarity.score }}%"
+             aria-label="Clarity score {{ results.clarity.score }}%"></div>
+      </div>
+      <p class="score-desc">
+        Checks sentence length distribution and vocabulary diversity for maximum comprehension.
+      </p>
+    </div>
+
+    <!-- Confidence -->
+    <div class="score-card reveal stagger-child">
+      <div class="score-card-header">
+        <div class="score-icon confidence">💪</div>
+        <div>
+          <h3 class="score-card-title">Confidence</h3>
+          <span class="score-badge badge-{{ score_color(results.confidence.score) }}">{{ results.confidence.label }}</span>
+        </div>
+      </div>
+      <div class="score-value {{ score_color(results.confidence.score) }}">{{ results.confidence.score }}</div>
+      <div class="score-bar-track">
+        <div class="score-bar {{ score_color(results.confidence.score) }}"
+             style="width: 0%"
+             data-width="{{ results.confidence.score }}%"
+             aria-label="Confidence score {{ results.confidence.score }}%"></div>
+      </div>
+      <p class="score-desc">
+        Identifies uncertain language and passive phrasing, guiding you toward authoritative delivery.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     ACTIONABLE TIPS
+════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-header reveal">
+    <span class="section-label">Recommendations</span>
+    <h2 class="section-title">Actionable Tips</h2>
+    <p class="section-subtitle">Specific steps you can take right now to improve your speech.</p>
+  </div>
+
+  <div class="tips-grid">
+    {% for tip in results.tips %}
+      <div class="tip-card reveal stagger-child">
+        <div class="tip-num">{{ loop.index }}</div>
+        <p class="tip-text">{{ tip }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     ORIGINAL SPEECH PREVIEW
+════════════════════════════════════════ -->
+<section class="section">
+  <div class="section-header reveal">
+    <span class="section-label">Your Input</span>
+    <h2 class="section-title">Submitted Speech</h2>
+  </div>
+
+  <div class="speech-preview reveal">
+    <div class="speech-preview-inner">
+      {{ speech | e }}
+    </div>
+    <div class="speech-preview-footer">
+      <span>{{ results.word_count }} words · {{ results.sentence_count }} sentences</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+     CTA — TRY AGAIN
+════════════════════════════════════════ -->
+<section class="section cta-section">
+  <div class="cta-card reveal">
+    <div class="orb orb-small" aria-hidden="true"></div>
+    <h2>Ready to Improve?</h2>
+    <p>Revise your speech based on the feedback above, then re-analyse to track your progress.</p>
+    <div class="cta-actions">
+      <a href="{{ url_for('index') }}#analyze-section" class="btn btn-primary btn-lg">Analyse Another Speech</a>
+      <a href="{{ url_for('index') }}" class="btn btn-ghost btn-lg">Back to Home</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script>
+  /* Animate score bars after page load */
+  window.addEventListener("load", () => {
+    document.querySelectorAll(".score-bar[data-width]").forEach(bar => {
+      setTimeout(() => {
+        bar.style.transition = "width 1.2s cubic-bezier(0.22, 1, 0.36, 1)";
+        bar.style.width = bar.dataset.width;
+      }, 300);
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,374 @@
+{% extends "base.html" %} {% block title %}AI Speech Improvement Assistant —
+Home{% endblock %} {% block content %}
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<section class="hero">
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+
+  <div class="hero-content reveal">
+    <div class="hero-badge">✦ Powered by Gemini AI</div>
+    <h1 class="hero-title">
+      Transform Your<br />
+      <span class="gradient-text">Speech &amp; Voice</span>
+    </h1>
+    <p class="hero-subtitle">
+      Upload audio, record live, or paste your script. Get AI-powered feedback
+      on Grammar, Tone, Confidence &amp; Fluency — in your language.
+    </p>
+    <div class="hero-actions">
+      <a href="#analyze-section" class="btn btn-primary btn-lg"
+        >Start Analyzing ↓</a
+      >
+      {% if current_user() %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-lg"
+        >My Dashboard →</a
+      >
+      {% else %}
+      <a href="{{ url_for('signup') }}" class="btn btn-ghost btn-lg"
+        >Save Reports →</a
+      >
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ STATS STRIP ════════════════════ -->
+<section class="stats-strip">
+  <div class="stats-grid">
+    <div class="stat-item reveal">
+      <span class="stat-number">4</span>
+      <span class="stat-label">AI Metrics Analysed</span>
+    </div>
+    <div class="stat-item reveal">
+      <span class="stat-number">{{ supported_languages | length }}</span>
+      <span class="stat-label">Languages Supported</span>
+    </div>
+    <div class="stat-item reveal">
+      <span class="stat-number">&lt;2s</span>
+      <span class="stat-label">AI Response Time</span>
+    </div>
+    <div class="stat-item reveal">
+      <span class="stat-number">∞</span>
+      <span class="stat-label">Analyses Available</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ HOW IT WORKS ════════════════════ -->
+<section class="section steps-section" id="how-it-works">
+  <div class="section-header reveal">
+    <span class="section-label">Process</span>
+    <h2 class="section-title">Three Simple Steps</h2>
+    <p class="section-subtitle">
+      From rough draft to polished delivery in under a minute.
+    </p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card reveal stagger-child">
+      <div class="step-number">01</div>
+      <div class="step-icon">🎤</div>
+      <h3 class="step-title">Input Your Speech</h3>
+      <p class="step-desc">
+        Upload an audio file, record live from your mic, or paste your text
+        script.
+      </p>
+      <div class="step-tag">Multi-Format Input</div>
+    </div>
+    <div class="step-card reveal stagger-child">
+      <div class="step-number">02</div>
+      <div class="step-icon">🤖</div>
+      <h3 class="step-title">Gemini AI Analysis</h3>
+      <p class="step-desc">
+        Gemini evaluates grammar, tone, confidence, and fluency with expert
+        precision in your language.
+      </p>
+      <div class="step-tag">Real-time AI</div>
+    </div>
+    <div class="step-card reveal stagger-child">
+      <div class="step-number">03</div>
+      <div class="step-icon">📊</div>
+      <h3 class="step-title">Get Your Report</h3>
+      <p class="step-desc">
+        Receive detailed scores, strengths, weaknesses, and actionable
+        improvement tips.
+      </p>
+      <div class="step-tag">Personalised Feedback</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ FOUR METRICS ════════════════════ -->
+<section class="section metrics-section">
+  <div class="section-header reveal">
+    <span class="section-label">What We Measure</span>
+    <h2 class="section-title">Four Dimensions of Great Speaking</h2>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card reveal stagger-child">
+      <div class="metric-icon grammar">✍️</div>
+      <h3>Grammar</h3>
+      <p>
+        Detects filler words, run-on sentences, and structural issues that
+        undermine credibility.
+      </p>
+    </div>
+    <div class="metric-card reveal stagger-child">
+      <div class="metric-icon tone">🎭</div>
+      <h3>Tone</h3>
+      <p>
+        Measures positivity, professionalism, and emotional resonance in your
+        delivery.
+      </p>
+    </div>
+    <div class="metric-card reveal stagger-child">
+      <div class="metric-icon clarity">💪</div>
+      <h3>Confidence</h3>
+      <p>
+        Identifies uncertain phrasing and guides you toward authoritative,
+        assertive language.
+      </p>
+    </div>
+    <div class="metric-card reveal stagger-child">
+      <div class="metric-icon confidence">🔊</div>
+      <h3>Fluency</h3>
+      <p>
+        Checks pacing, clarity, vocabulary diversity, and overall flow for
+        maximum impact.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ ANALYZER ════════════════════ -->
+<section class="section analyze-section" id="analyze-section">
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <div class="section-header reveal">
+    <span class="section-label">Get Started</span>
+    <h2 class="section-title">Analyse Your Speech</h2>
+    <p class="section-subtitle">
+      Choose your input method, select a language, and hit Analyse.
+    </p>
+  </div>
+
+  <div class="form-card reveal">
+    <!-- Top Row: Language + Tabs -->
+    <div class="analyzer-header">
+      <div class="form-group lang-group">
+        <label class="form-label" for="lang-select">🌍 Language</label>
+        <select class="form-select" id="lang-select">
+          {% for lang in languages %}
+          <option value="{{ lang }}">{{ lang }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="tab-switcher">
+        <button
+          class="tab-btn active"
+          data-tab="text"
+          onclick="switchTab('text', this)"
+        >
+          📝 Text
+        </button>
+        <button
+          class="tab-btn"
+          data-tab="upload"
+          onclick="switchTab('upload', this)"
+        >
+          📁 Upload
+        </button>
+        <button
+          class="tab-btn"
+          data-tab="record"
+          onclick="switchTab('record', this)"
+        >
+          🎙️ Record
+        </button>
+        <button
+          class="tab-btn"
+          data-tab="live"
+          onclick="switchTab('live', this)"
+        >
+          ⚡ Live
+        </button>
+      </div>
+    </div>
+
+    <!-- TEXT TAB -->
+    <div class="tab-content active" id="tab-text">
+      <div class="form-group">
+        <label for="speech" class="form-label">Your Speech Text</label>
+        <textarea
+          id="speech"
+          name="speech"
+          class="form-textarea"
+          rows="10"
+          placeholder="Paste or type your speech here…&#10;&#10;Example: 'Good morning everyone. Today I want to share three key strategies that helped me overcome my fear of public speaking...'"
+        ></textarea>
+        <div class="form-footer">
+          <span class="char-counter" id="char-counter">0 words</span>
+          <span class="form-hint">Minimum 5 words</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD TAB -->
+    <div class="tab-content" id="tab-upload">
+      <div class="upload-zone" id="upload-zone">
+        <input
+          type="file"
+          id="audio-file-input"
+          accept=".mp3,.wav,.ogg,.webm,.m4a,.flac"
+          hidden
+        />
+        <div class="upload-icon">🎵</div>
+        <p class="upload-label">Drag &amp; drop your audio file here</p>
+        <p class="upload-sub">MP3, WAV, OGG, WebM, M4A, FLAC — max 20 MB</p>
+        <button
+          class="btn btn-ghost"
+          onclick="document.getElementById('audio-file-input').click()"
+          type="button"
+        >
+          Browse Files
+        </button>
+      </div>
+      <div
+        class="upload-preview-box"
+        id="upload-preview-box"
+        style="display: none"
+      >
+        <span id="upload-filename">No file selected</span>
+        <button
+          class="btn btn-ghost btn-sm"
+          onclick="clearUpload()"
+          type="button"
+        >
+          ✕ Remove
+        </button>
+      </div>
+    </div>
+
+    <!-- RECORD TAB -->
+    <div class="tab-content" id="tab-record">
+      <div class="recorder-zone">
+        <div class="recorder-visual">
+          <div class="rec-ring" id="rec-ring"></div>
+          <div class="rec-dot" id="rec-dot"></div>
+        </div>
+        <div class="recorder-timer" id="recorder-timer">00:00</div>
+        <div class="recorder-controls">
+          <button
+            class="btn btn-record"
+            id="btn-record"
+            onclick="toggleRecording()"
+            type="button"
+          >
+            <span id="rec-icon">●</span>
+            <span id="rec-label">Start Recording</span>
+          </button>
+          <button
+            class="btn btn-ghost btn-sm"
+            id="btn-discard"
+            onclick="clearRecording()"
+            type="button"
+            style="display: none"
+          >
+            ✕ Discard
+          </button>
+        </div>
+        <p class="rec-status" id="rec-status">
+          Press Start to record. Your browser will ask for microphone access.
+        </p>
+        <audio
+          id="rec-audio"
+          controls
+          style="display: none; width: 100%; margin-top: 1rem"
+        ></audio>
+      </div>
+    </div>
+
+    <!-- LIVE TAB -->
+    <div class="tab-content" id="tab-live">
+      <div class="recorder-zone">
+        <div class="recorder-controls" style="justify-content: center">
+          <button class="btn btn-record" id="btn-live-toggle" type="button">
+            <span id="live-icon">●</span>
+            <span id="live-label">Start Live Analysis</span>
+          </button>
+        </div>
+        <p class="rec-status" id="live-status">
+          Live mode uses your microphone and continuously transcribes speech.
+        </p>
+        <div class="speech-preview" style="margin-top: 1rem">
+          <div
+            class="speech-preview-inner"
+            id="live-transcript"
+            style="min-height: 130px"
+          >
+            Your live transcript will appear here...
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-card glass" style="margin-top: 1rem">
+        <div class="summary-label">Live Insights</div>
+        <div
+          id="live-insights"
+          class="section-subtitle"
+          style="
+            font-size: 0.95rem;
+            text-align: left;
+            max-width: none;
+            margin: 0;
+          "
+        >
+          Start speaking to receive real-time sentiment, emotion, confidence,
+          and coaching suggestions.
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="form-actions" style="margin-top: 1.5rem">
+      <button
+        type="button"
+        class="btn btn-primary btn-lg btn-full"
+        id="analyze-btn"
+        onclick="submitAnalysis()"
+      >
+        <span id="analyze-label">✦ Analyse My Speech</span>
+        <span id="analyze-spinner" class="spinner" style="display: none"></span>
+      </button>
+      <p class="hint-text">
+        {% if current_user() %} Logged in as
+        <strong>{{ session.username }}</strong> — reports save automatically. {%
+        else %} <a href="{{ url_for('login') }}">Log in</a> to save &amp; track
+        your speech history. {% endif %}
+      </p>
+    </div>
+  </div>
+  <!-- /.form-card -->
+
+  <!-- Inline result (AJAX) -->
+  <div id="result-inline" style="display: none; margin-top: 2.5rem"></div>
+
+  <!-- Tips strip -->
+  <div class="tips-strip reveal">
+    <div class="tip-item">
+      💡 More detail = richer feedback. Aim for 50+ words in text mode.
+    </div>
+    <div class="tip-item">
+      🎤 Speak naturally when recording — pauses and pace are analysed too.
+    </div>
+    <div class="tip-item">
+      🔄 Re-analyse after each revision to watch your score climb.
+    </div>
+  </div>
+</section>
+
+{% endblock %}

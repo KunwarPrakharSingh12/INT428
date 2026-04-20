@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Login — AI Speech Improvement Assistant{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+
+  <div class="auth-card glass reveal">
+    <div class="auth-brand">
+      <span class="logo-icon">◈</span>
+      <h1 class="auth-title">Welcome Back</h1>
+      <p class="auth-sub">Sign in to access your speech reports and history.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}" class="auth-form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input
+          class="form-input"
+          type="email"
+          id="email"
+          name="email"
+          placeholder="you@example.com"
+          required
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-with-toggle">
+          <input
+            class="form-input"
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+            autocomplete="current-password"
+          />
+          <button type="button" class="toggle-pw" onclick="togglePw('password', this)" aria-label="Show password">👁</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-full">Sign In →</button>
+    </form>
+
+    <p class="auth-switch">
+      Don't have an account? <a href="{{ url_for('signup') }}">Create one free</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

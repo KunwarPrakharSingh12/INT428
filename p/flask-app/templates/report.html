@@ -1,0 +1,347 @@
+{% extends "base.html" %} {% block title %}Speech Report — AI Speech Improvement
+Assistant{% endblock %} {% block content %}
+
+<!-- ════════════════════ REPORT HERO ════════════════════ -->
+<section class="results-hero">
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="results-hero-content reveal">
+    <div class="hero-badge">✦ Analysis Complete</div>
+    <h1 class="hero-title">Your Speech Report</h1>
+    <p class="hero-subtitle">
+      Analysed in <strong>{{ language }}</strong> {% if input_type == 'audio' %}
+      · 🎤 Audio Input{% else %} · 📝 Text Input{% endif %} {% if
+      result.powered_by == 'gemini' %} ·
+      <span class="powered-badge">⚡ Gemini AI</span>
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+{% if result.sentiment or result.emotion or result.detected_language %}
+<section class="section">
+  <div class="summary-card glass reveal">
+    <div class="summary-label">AI Insights</div>
+    <p class="summary-text" style="margin-bottom: 0.65rem">
+      Language detected:
+      <strong>{{ result.detected_language or language }}</strong>
+      {% if result.detected_language_code %}({{ result.detected_language_code
+      }}){% endif %}
+    </p>
+    <p class="summary-text" style="margin-bottom: 0.65rem">
+      Sentiment: <strong>{{ result.sentiment or 'n/a' }}</strong> · Emotion:
+      <strong>{{ result.emotion or 'n/a' }}</strong>
+    </p>
+    {% if result.key_topics %}
+    <p class="summary-text" style="margin-bottom: 0.65rem">
+      Topics: {{ result.key_topics | join(', ') }}
+    </p>
+    {% endif %} {% if result.keywords %}
+    <p class="summary-text">Keywords: {{ result.keywords | join(', ') }}</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ════════════════════ OVERALL SCORE ════════════════════ -->
+<section class="section">
+  <div class="overall-card reveal">
+    <div class="overall-left">
+      <p class="overall-label">Overall Score</p>
+      <div class="overall-score {{ score_color(result.overall_score) }}">
+        {{ result.overall_score }}<span class="score-unit">/10</span>
+      </div>
+    </div>
+    <div class="overall-stats">
+      <div class="quick-stat">
+        <span class="qs-value">{{ result.grammar_score }}</span>
+        <span class="qs-label">Grammar</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value">{{ result.tone_score }}</span>
+        <span class="qs-label">Tone</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value">{{ result.confidence_score }}</span>
+        <span class="qs-label">Confidence</span>
+      </div>
+      <div class="quick-stat">
+        <span class="qs-value">{{ result.fluency_score }}</span>
+        <span class="qs-label">Fluency</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ SCORE CARDS ════════════════════ -->
+<section class="section">
+  <div class="section-header reveal">
+    <span class="section-label">Detailed Breakdown</span>
+    <h2 class="section-title">Four Dimensions</h2>
+  </div>
+
+  <div class="score-grid">
+    <div class="score-card reveal stagger-child">
+      <div class="score-card-header">
+        <div class="score-icon grammar">✍️</div>
+        <div>
+          <h3 class="score-card-title">Grammar</h3>
+          <span
+            class="score-badge badge-{{ score_color(result.grammar_score) }}"
+            >{{ result.grammar_score }}/10</span
+          >
+        </div>
+      </div>
+      <div class="score-bar-track">
+        <div
+          class="score-bar {{ score_color(result.grammar_score) }}"
+          style="width: 0%"
+          data-width="{{ result.grammar_score * 10 }}%"
+        ></div>
+      </div>
+      <p class="score-desc">
+        Sentence structure, punctuation, and avoidance of filler words.
+      </p>
+    </div>
+
+    <div class="score-card reveal stagger-child">
+      <div class="score-card-header">
+        <div class="score-icon tone">🎭</div>
+        <div>
+          <h3 class="score-card-title">Tone</h3>
+          <span class="score-badge badge-{{ score_color(result.tone_score) }}"
+            >{{ result.tone_score }}/10</span
+          >
+        </div>
+      </div>
+      <div class="score-bar-track">
+        <div
+          class="score-bar {{ score_color(result.tone_score) }}"
+          style="width: 0%"
+          data-width="{{ result.tone_score * 10 }}%"
+        ></div>
+      </div>
+      <p class="score-desc">
+        Positivity, professionalism, and emotional resonance.
+      </p>
+    </div>
+
+    <div class="score-card reveal stagger-child">
+      <div class="score-card-header">
+        <div class="score-icon confidence">💪</div>
+        <div>
+          <h3 class="score-card-title">Confidence</h3>
+          <span
+            class="score-badge badge-{{ score_color(result.confidence_score) }}"
+            >{{ result.confidence_score }}/10</span
+          >
+        </div>
+      </div>
+      <div class="score-bar-track">
+        <div
+          class="score-bar {{ score_color(result.confidence_score) }}"
+          style="width: 0%"
+          data-width="{{ result.confidence_score * 10 }}%"
+        ></div>
+      </div>
+      <p class="score-desc">
+        Assertive, authoritative language free of hedging and uncertainty.
+      </p>
+    </div>
+
+    <div class="score-card reveal stagger-child">
+      <div class="score-card-header">
+        <div class="score-icon clarity">🔊</div>
+        <div>
+          <h3 class="score-card-title">Fluency</h3>
+          <span
+            class="score-badge badge-{{ score_color(result.fluency_score) }}"
+            >{{ result.fluency_score }}/10</span
+          >
+        </div>
+      </div>
+      <div class="score-bar-track">
+        <div
+          class="score-bar {{ score_color(result.fluency_score) }}"
+          style="width: 0%"
+          data-width="{{ result.fluency_score * 10 }}%"
+        ></div>
+      </div>
+      <p class="score-desc">
+        Pacing, clarity, vocabulary diversity, and logical flow.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ SUMMARY ════════════════════ -->
+{% if result.summary %}
+<section class="section">
+  <div class="container-narrow">
+    <div class="summary-card glass reveal">
+      <div class="summary-label">AI Summary</div>
+      <p class="summary-text">{{ result.summary }}</p>
+      {% if result.ai_feedback_text %}
+      <div
+        style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap"
+      >
+        <button
+          class="btn btn-ghost btn-sm"
+          type="button"
+          onclick="speakFeedback({{ (result.ai_feedback_text or result.summary)|tojson }}, {{ (result.detected_language_code or 'en-US')|tojson }})"
+        >
+          🔊 Play AI Voice Feedback
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %} {% if result.ielts_like_scores %}
+<section class="section">
+  <div class="section-header reveal">
+    <span class="section-label">Performance Scoring</span>
+    <h2 class="section-title">IELTS-Like AI Band</h2>
+  </div>
+  <div class="score-grid">
+    <div class="score-card reveal stagger-child">
+      <h3 class="score-card-title">Fluency &amp; Coherence</h3>
+      <p class="score-desc">{{ result.ielts_like_scores.fluency_coherence }}</p>
+    </div>
+    <div class="score-card reveal stagger-child">
+      <h3 class="score-card-title">Lexical Resource</h3>
+      <p class="score-desc">{{ result.ielts_like_scores.lexical_resource }}</p>
+    </div>
+    <div class="score-card reveal stagger-child">
+      <h3 class="score-card-title">Grammatical Range &amp; Accuracy</h3>
+      <p class="score-desc">
+        {{ result.ielts_like_scores.grammar_range_accuracy }}
+      </p>
+    </div>
+    <div class="score-card reveal stagger-child">
+      <h3 class="score-card-title">Pronunciation</h3>
+      <p class="score-desc">{{ result.ielts_like_scores.pronunciation }}</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ════════════════════ STRENGTHS & WEAKNESSES ════════════════════ -->
+<section class="section">
+  <div class="sw-grid reveal">
+    <div class="sw-card glass strengths-card">
+      <h3 class="sw-title">✅ Strengths</h3>
+      {% if result.strengths %}
+      <ul class="sw-list">
+        {% for s in result.strengths %}
+        <li>{{ s }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="sw-empty">Keep practising — strengths will emerge!</p>
+      {% endif %}
+    </div>
+
+    <div class="sw-card glass weaknesses-card">
+      <h3 class="sw-title">⚠️ Areas to Improve</h3>
+      {% if result.weaknesses %}
+      <ul class="sw-list">
+        {% for w in result.weaknesses %}
+        <li>{{ w }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="sw-empty">No major weaknesses detected. Great work!</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════ ACTIONABLE TIPS ════════════════════ -->
+<section class="section">
+  <div class="section-header reveal">
+    <span class="section-label">Recommendations</span>
+    <h2 class="section-title">Actionable Tips</h2>
+  </div>
+
+  <div class="tips-grid">
+    {% if result.suggestions %} {% for tip in result.suggestions %}
+    <div class="tip-card reveal stagger-child">
+      <div class="tip-num">{{ loop.index }}</div>
+      <p class="tip-text">{{ tip }}</p>
+    </div>
+    {% endfor %} {% else %}
+    <div class="tip-card reveal">
+      <div class="tip-num">1</div>
+      <p class="tip-text">
+        Great job! Continue refining your speech for even higher scores.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ════════════════════ TRANSCRIPT ════════════════════ -->
+<section class="section">
+  <div class="section-header reveal">
+    <span class="section-label">Your Input</span>
+    <h2 class="section-title">
+      {% if input_type == 'audio' %}Transcription{% else %}Submitted Speech{%
+      endif %}
+    </h2>
+  </div>
+  <div class="speech-preview reveal">
+    <div class="speech-preview-inner">{{ speech | e }}</div>
+  </div>
+</section>
+
+<!-- ════════════════════ CTA ════════════════════ -->
+<section class="section cta-section">
+  <div class="cta-card reveal">
+    <div class="orb orb-small" aria-hidden="true"></div>
+    <h2>Ready to Improve?</h2>
+    <p>
+      Revise based on the tips above, then re-analyse to watch your scores
+      climb.
+    </p>
+    <div class="cta-actions">
+      <a
+        href="{{ url_for('index') }}#analyze-section"
+        class="btn btn-primary btn-lg"
+        >Analyse Another Speech</a
+      >
+      {% if current_user() %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-lg"
+        >My Dashboard</a
+      >
+      {% else %}
+      <a href="{{ url_for('signup') }}" class="btn btn-ghost btn-lg"
+        >Save Future Reports →</a
+      >
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %} {% block extra_scripts %}
+<script>
+  function speakFeedback(text, langCode) {
+    if (!window.speechSynthesis || !text) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = langCode || "en-US";
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }
+
+  window.addEventListener("load", () => {
+    document.querySelectorAll(".score-bar[data-width]").forEach((bar) => {
+      setTimeout(() => {
+        bar.style.transition = "width 1.2s cubic-bezier(0.22,1,0.36,1)";
+        bar.style.width = bar.dataset.width;
+      }, 300);
+    });
+  });
+</script>
+{% endblock %}
